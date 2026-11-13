@@ -1,0 +1,37 @@
+﻿{
+    "updatedAt":  "2026-11-11T16:50:30",
+    "obstacles":  [
+                      {
+                          "path":  "assets/obstaculos/obstaculo_01.png",
+                          "id":  "obstaculo_01",
+                          "file":  "obstaculo_01.png"
+                      },
+                      {
+                          "path":  "assets/obstaculos/obstaculo_02.png",
+                          "id":  "obstaculo_02",
+                          "file":  "obstaculo_02.png"
+                      },
+                      {
+                          "path":  "assets/obstaculos/obstaculo_03.png",
+                          "id":  "obstaculo_03",
+                          "file":  "obstaculo_03.png"
+                      },
+                      {
+                          "path":  "assets/obstaculos/obstaculo_04.png",
+                          "id":  "obstaculo_04",
+                          "file":  "obstaculo_04.png"
+                      },
+                      {
+                          "path":  "assets/obstaculos/obstaculo_100.png",
+                          "id":  "obstaculo_100",
+                          "file":  "obstaculo_100.png"
+                      },
+                      {
+                          "path":  "assets/obstaculos/obstaculo_xx.png",
+                          "id":  "obstaculo_xx",
+                          "file":  "obstaculo_xx.png"
+                      }
+                  ],
+    "version":  1,
+    "total":  6
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Test Multiplayer</title>
+</head>
+<body>
+  <div id="results">Running...</div>
+  <!-- Minimal DOM elements needed by game.js -->
+  <div id="game-container">
+    <canvas id="game-canvas" width="900" height="400"></canvas>
+    <div id="screen-start"></div>
+    <div id="screen-pause" class="hidden"></div>
+    <div id="screen-game-over" class="hidden"></div>
+    <div id="screen-phase-clear" class="hidden"></div>
+    <div id="phase-banner" class="hidden"></div>
+    <div id="btn-pause-toggle"></div>
+    <div id="intro-dialogue-box" class="hidden"></div>
+    <div id="hud-score">00000</div>
+    <div id="hud-high-score">00000</div>
+    <div id="start-high-score">00000</div>
+    <div id="hud-pans">0</div>
+    <div id="start-pans">0</div>
+    <div id="hud-lives">❤️❤️❤️</div>
+    <div id="hud-p2-lives" class="hidden" style="display: none !important;">
+      <span id="hud-p2-lives-display">💙💙💙</span>
+    </div>
+    <div id="hud-phase-num">01</div>
+    <div id="hud-phase-name">RIO DE JANEIRO</div>
+    <div id="hud-continues">0</div>
+    <div id="hud-time-icon">☀️</div>
+    <div id="boss-hud" class="hidden"></div>
+    <div id="boss-hp-bar"></div>
+    <div id="boss-hp-text">5/5</div>
+    <div id="power-double-jump" class="power-badge inactive">🥾2x</div>
+    <div id="power-red-pan" class="power-badge inactive">🛡️1x</div>
+    <div id="power-blue-pan" class="power-badge inactive">🔨0</div>
+    <div id="power-autopilot" class="power-badge hidden">🤖AUTO</div>
+    <div id="power-immortal" class="power-badge hidden">🛡️IMORTAL</div>
+    <div id="letters-hud">
+      <span class="hud-letter" data-letter="L">L</span>
+      <span class="hud-letter" data-letter="A">A</span>
+      <span class="hud-letter" data-letter="N">N</span>
+      <span class="hud-letter" data-letter="I">I</span>
+      <span class="hud-letter" data-letter="T">T</span>
+      <span class="hud-letter" data-letter="A">A</span>
+    </div>
+    <div id="modal-phase-select" class="game-modal hidden">
+      <div id="phase-cards-container"></div>
+    </div>
+    <div id="modal-multiplayer-prep" class="game-modal hidden">
+      <button id="btn-close-mp-prep"></button>
+      <div id="mp-p1-char-list"></div>
+      <div id="mp-p2-char-list"></div>
+      <img id="mp-p1-img" src="">
+      <strong id="mp-p1-name"></strong>
+      <img id="mp-p2-img" src="">
+      <strong id="mp-p2-name"></strong>
+      <button id="btn-start-multiplayer-game"></button>
+    </div>
+    <div id="modal-controls-config" class="game-modal hidden">
+      <button id="btn-close-controls"></button>
+      <button id="btn-save-controls"></button>
+      <button id="btn-restore-controls"></button>
+    </div>
+    <div id="modal-saves-manager" class="game-modal hidden">
+      <div id="saves-list-container"></div>
+    </div>
+    <button id="btn-menu-play"></button>
+    <button id="btn-menu-multiplayer"></button>
+    <button id="btn-menu-phases"></button>
+    <button id="btn-menu-controls"></button>
+    <button id="btn-menu-saves"></button>
+    <button id="btn-restart-game"></button>
+    <button id="btn-fullscreen-toggle"></button>
+  </div>
+
+  <script src="../js/game.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const log = [];
+        try {
+          log.push("Window loaded, testing game...");
+          const game = window.lanitaGame;
+          if (!game) {
+            log.push("ERROR: game instance not found on window!");
+          } else {
+            log.push("Game found!");
+            log.push("Initial multiplayerEnabled: " + game.multiplayerEnabled);
+            
+            // Test 1: Start multiplayer match
+            game.startMultiplayerMatch();
+            log.push("After startMultiplayerMatch:");
+            log.push("multiplayerEnabled: " + game.multiplayerEnabled);
+            log.push("isMultiplayer: " + game.isMultiplayer);
+            log.push("player1 x: " + game.player.x);
+            log.push("player2 x: " + game.player2.x);
+            log.push("p2Lives: " + game.p2Lives);
+            log.push("player2 charId: " + game.player2.charId);
+            log.push("hudP2Lives hidden: " + game.hudP2Lives.classList.contains('hidden'));
+            log.push("hudP2Lives display: " + game.hudP2Lives.style.display);
+            
+            // Test 2: Update game loops
+            game.update(16.67);
+            log.push("After update 1 frame:");
+            log.push("player1 y: " + game.player.y);
+            log.push("player2 y: " + game.player2.y);
+            
+            // Test 3: Player 2 jump
+            game.player2.startJump();
+            game.update(16.67);
+            log.push("After P2 jump vy: " + game.player2.vy);
+            log.push("P2 isGrounded: " + game.player2.isGrounded);
+            
+            // Test 4: Single player start resets multiplayer
+            game.setMultiplayerEnabled(false);
+            game.startGame(false);
+            log.push("After single player start:");
+            log.push("multiplayerEnabled: " + game.multiplayerEnabled);
+            log.push("player2 x: " + game.player2.x);
+            log.push("hudP2Lives display: " + game.hudP2Lives.style.display);
+          }
+        } catch (err) {
+          log.push("EXCEPTION: " + err.message + " \n " + err.stack);
+        }
+        document.getElementById('results').textContent = log.join("\n");
+        console.log(log.join("\n"));
+      }, 500);
+    });
+  </script>
+</body>
+</html>

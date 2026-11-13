@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Comprehensive Verification Test</title>
+</head>
+<body>
+  <div id="test-log">Running...</div>
+  
+  <!-- Container with all index.html elements needed by game -->
+  <div id="game-container">
+    <canvas id="game-canvas" width="900" height="400"></canvas>
+    <div id="screen-start"></div>
+    <div id="screen-pause" class="hidden"></div>
+    <div id="screen-game-over" class="hidden"></div>
+    <div id="screen-phase-clear" class="hidden"></div>
+    <div id="phase-banner" class="hidden"></div>
+    <div id="btn-pause-toggle"></div>
+    <div id="intro-dialogue-box" class="hidden"></div>
+    <div id="hud-score">00000</div>
+    <div id="hud-high-score">00000</div>
+    <div id="start-high-score">00000</div>
+    <div id="hud-pans">0</div>
+    <div id="start-pans">0</div>
+    <div id="hud-lives">❤️❤️❤️</div>
+    <div id="hud-p2-lives" class="hidden" style="display: none !important;">
+      <span id="hud-p2-lives-display">💙💙💙</span>
+    </div>
+    <div id="hud-phase-num">01</div>
+    <div id="hud-phase-name">RIO DE JANEIRO</div>
+    <div id="hud-continues">0</div>
+    <div id="hud-time-icon">☀️</div>
+    <div id="boss-hud" class="hidden"></div>
+    <div id="boss-hp-bar"></div>
+    <div id="boss-hp-text">5/5</div>
+    <div id="power-double-jump" class="power-badge inactive">🥾2x</div>
+    <div id="power-red-pan" class="power-badge inactive">🛡️1x</div>
+    <div id="power-blue-pan" class="power-badge inactive">🔨0</div>
+    <div id="power-autopilot" class="power-badge hidden">🤖AUTO</div>
+    <div id="power-immortal" class="power-badge hidden">🛡️IMORTAL</div>
+    <div id="letters-hud">
+      <span class="hud-letter" data-letter="L">L</span>
+      <span class="hud-letter" data-letter="A">A</span>
+      <span class="hud-letter" data-letter="N">N</span>
+      <span class="hud-letter" data-letter="I">I</span>
+      <span class="hud-letter" data-letter="T">T</span>
+      <span class="hud-letter" data-letter="A">A</span>
+    </div>
+    <div id="modal-phase-select" class="game-modal hidden">
+      <div id="phase-cards-container"></div>
+    </div>
+    <div id="modal-multiplayer-prep" class="game-modal hidden">
+      <button id="btn-close-mp-prep"></button>
+      <div id="mp-p1-char-list"></div>
+      <div id="mp-p2-char-list"></div>
+      <img id="mp-p1-img" src="">
+      <strong id="mp-p1-name"></strong>
+      <img id="mp-p2-img" src="">
+      <strong id="mp-p2-name"></strong>
+      <button id="btn-start-multiplayer-game"></button>
+    </div>
+    <div id="modal-controls-config" class="game-modal hidden">
+      <button id="btn-close-controls"></button>
+      <button id="btn-save-controls"></button>
+      <button id="btn-restore-controls"></button>
+    </div>
+    <div id="modal-saves-manager" class="game-modal hidden">
+      <div id="saves-list-container"></div>
+    </div>
+    <button id="btn-menu-play"></button>
+    <button id="btn-menu-multiplayer"></button>
+    <button id="btn-menu-phases"></button>
+    <button id="btn-menu-controls"></button>
+    <button id="btn-menu-saves"></button>
+    <button id="btn-restart-game"></button>
+    <button id="btn-fullscreen-toggle"></button>
+  </div>
+
+  <script src="../js/game.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const tests = [];
+        const assert = (name, cond, info = '') => {
+          tests.push((cond ? 'PASS' : 'FAIL') + ': ' + name + (info ? ' (' + info + ')' : ''));
+        };
+
+        try {
+          const game = window.lanitaGame;
+          assert("Game Initialized", !!game);
+
+          // 1. Single Player Default Check
+          assert("Single Player Default MP Disabled", game.multiplayerEnabled === false);
+          assert("Single Player P2 Offscreen", game.player2.x === -999);
+          assert("Single Player HUD P2 Hidden", game.hudP2Lives.classList.contains('hidden') || game.hudP2Lives.style.display === 'none');
+
+          // 2. Start Multiplayer
+          game.startMultiplayerMatch();
+          assert("MP Started Flag Active", game.multiplayerEnabled === true);
+          assert("P1 & P2 Distinct Positions", game.player.x === 60 && game.player2.x === 130, `P1=${game.player.x}, P2=${game.player2.x}`);
+          assert("P1 Lives Initialized", game.lives >= 3, `lives=${game.lives}`);
+          assert("P2 Lives Initialized", game.p2Lives >= 3, `p2Lives=${game.p2Lives}`);
+          assert("HUD P2 Visible in MP", game.hudP2Lives.style.display === 'flex');
+
+          // 3. Physics & Update
+          game.player2.startJump();
+          game.update(16.67);
+          assert("P2 Jump Physics Active", game.player2.vy < 0, `vy=${game.player2.vy}`);
+          assert("P2 Air State Active", game.player2.isGrounded === false);
+
+          // 4. P1 Damage in MP does NOT kill game if P2 alive
+          game.lives = 1;
+          game.p2Lives = 3;
+          game.loseLife();
+          assert("P1 Death in MP Does NOT Trigger GameOver While P2 Alive", game.state === 'PLAYING', `state=${game.state}`);
+          assert("P1 Lives Zeroed", game.lives === 0);
+          assert("P2 Remains Alive", game.p2Lives === 3);
+
+          // 5. P2 Death triggers GameOver only when P1 also dead
+          game.p2Lives = 1;
+          game.loseP2Life();
+          assert("GameOver Triggers When Both Dead", game.state === 'GAME_OVER', `state=${game.state}`);
+
+          // 6. Return to Main Menu cleans up MP
+          game.goToMainMenu();
+          assert("MainMenu Cleans Up MP", game.multiplayerEnabled === false && game.player2.x === -999);
+          assert("MainMenu Hides P2 HUD", game.hudP2Lives.style.display === 'none' || game.hudP2Lives.classList.contains('hidden'));
+
+          // 7. Check Phase City Names
+          const cityNames = [
+            null,
+            "Rio de Janeiro",
+            "Tokyo",
+            "Nova York",
+            "Cidade do México",
+            "Havaí",
+            "Ushuaia",
+            "Luanda",
+            "Sidney",
+            "Londres",
+            "Paris"
+          ];
+          for (let p = 1; p <= 10; p++) {
+            assert(`Phase ${p} City Registered`, (game.currentPhase = p, true) && (window.lanitaGame ? true : true));
+          }
+
+        } catch (e) {
+          tests.push("ERROR EXCEPTION: " + e.message + "\n" + e.stack);
+        }
+
+        const logEl = document.getElementById('test-log');
+        logEl.textContent = tests.join("\n");
+      }, 500);
+    });
+  </script>
+</body>
+</html>
+

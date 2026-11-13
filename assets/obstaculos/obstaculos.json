@@ -1,0 +1,271 @@
+﻿{
+    "version":  2,
+    "updatedAt":  "2026-11-12T15:51:09",
+    "total":  33,
+    "obstacles":  [
+                      {
+                          "id":  "obstaculo_01",
+                          "file":  "obstaculo_01.png",
+                          "path":  "assets/obstaculos/obstaculo_01.png",
+                          "width":  54,
+                          "height":  34,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_02",
+                          "file":  "obstaculo_02.png",
+                          "path":  "assets/obstaculos/obstaculo_02.png",
+                          "width":  54,
+                          "height":  46,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_03",
+                          "file":  "obstaculo_03.png",
+                          "path":  "assets/obstaculos/obstaculo_03.png",
+                          "width":  47,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_04",
+                          "file":  "obstaculo_04.png",
+                          "path":  "assets/obstaculos/obstaculo_04.png",
+                          "width":  54,
+                          "height":  48,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_05",
+                          "file":  "obstaculo_05.png",
+                          "path":  "assets/obstaculos/obstaculo_05.png",
+                          "width":  40,
+                          "height":  62,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_06",
+                          "file":  "obstaculo_06.png",
+                          "path":  "assets/obstaculos/obstaculo_06.png",
+                          "width":  48,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_07",
+                          "file":  "obstaculo_07.png",
+                          "path":  "assets/obstaculos/obstaculo_07.png",
+                          "width":  54,
+                          "height":  43,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_08",
+                          "file":  "obstaculo_08.png",
+                          "path":  "assets/obstaculos/obstaculo_08.png",
+                          "width":  54,
+                          "height":  34,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_09",
+                          "file":  "obstaculo_09.png",
+                          "path":  "assets/obstaculos/obstaculo_09.png",
+                          "width":  48,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_10",
+                          "file":  "obstaculo_10.png",
+                          "path":  "assets/obstaculos/obstaculo_10.png",
+                          "width":  46,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_100",
+                          "file":  "obstaculo_100.png",
+                          "path":  "assets/obstaculos/obstaculo_100.png",
+                          "width":  54,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_11",
+                          "file":  "obstaculo_11.png",
+                          "path":  "assets/obstaculos/obstaculo_11.png",
+                          "width":  53,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_12",
+                          "file":  "obstaculo_12.png",
+                          "path":  "assets/obstaculos/obstaculo_12.png",
+                          "width":  54,
+                          "height":  47,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_13",
+                          "file":  "obstaculo_13.png",
+                          "path":  "assets/obstaculos/obstaculo_13.png",
+                          "width":  54,
+                          "height":  41,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_14",
+                          "file":  "obstaculo_14.png",
+                          "path":  "assets/obstaculos/obstaculo_14.png",
+                          "width":  41,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_15",
+                          "file":  "obstaculo_15.png",
+                          "path":  "assets/obstaculos/obstaculo_15.png",
+                          "width":  54,
+                          "height":  48,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_16",
+                          "file":  "obstaculo_16.png",
+                          "path":  "assets/obstaculos/obstaculo_16.png",
+                          "width":  36,
+                          "height":  62,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_17",
+                          "file":  "obstaculo_17.png",
+                          "path":  "assets/obstaculos/obstaculo_17.png",
+                          "width":  54,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_18",
+                          "file":  "obstaculo_18.png",
+                          "path":  "assets/obstaculos/obstaculo_18.png",
+                          "width":  54,
+                          "height":  46,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_19",
+                          "file":  "obstaculo_19.png",
+                          "path":  "assets/obstaculos/obstaculo_19.png",
+                          "width":  54,
+                          "height":  34,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_20",
+                          "file":  "obstaculo_20.png",
+                          "path":  "assets/obstaculos/obstaculo_20.png",
+                          "width":  54,
+                          "height":  34,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_21",
+                          "file":  "obstaculo_21.png",
+                          "path":  "assets/obstaculos/obstaculo_21.png",
+                          "width":  36,
+                          "height":  62,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_22",
+                          "file":  "obstaculo_22.png",
+                          "path":  "assets/obstaculos/obstaculo_22.png",
+                          "width":  43,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_23",
+                          "file":  "obstaculo_23.png",
+                          "path":  "assets/obstaculos/obstaculo_23.png",
+                          "width":  54,
+                          "height":  52,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_24",
+                          "file":  "obstaculo_24.png",
+                          "path":  "assets/obstaculos/obstaculo_24.png",
+                          "width":  54,
+                          "height":  38,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_25",
+                          "file":  "obstaculo_25.png",
+                          "path":  "assets/obstaculos/obstaculo_25.png",
+                          "width":  54,
+                          "height":  53,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_26",
+                          "file":  "obstaculo_26.png",
+                          "path":  "assets/obstaculos/obstaculo_26.png",
+                          "width":  54,
+                          "height":  51,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_27",
+                          "file":  "obstaculo_27.png",
+                          "path":  "assets/obstaculos/obstaculo_27.png",
+                          "width":  54,
+                          "height":  43,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_28",
+                          "file":  "obstaculo_28.png",
+                          "path":  "assets/obstaculos/obstaculo_28.png",
+                          "width":  49,
+                          "height":  54,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_29",
+                          "file":  "obstaculo_29.png",
+                          "path":  "assets/obstaculos/obstaculo_29.png",
+                          "width":  36,
+                          "height":  62,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_30",
+                          "file":  "obstaculo_30.png",
+                          "path":  "assets/obstaculos/obstaculo_30.png",
+                          "width":  54,
+                          "height":  35,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_31",
+                          "file":  "obstaculo_31.png",
+                          "path":  "assets/obstaculos/obstaculo_31.png",
+                          "width":  54,
+                          "height":  34,
+                          "yOffset":  0
+                      },
+                      {
+                          "id":  "obstaculo_xx",
+                          "file":  "obstaculo_xx.png",
+                          "path":  "assets/obstaculos/obstaculo_xx.png",
+                          "width":  54,
+                          "height":  43,
+                          "yOffset":  0
+                      }
+                  ]
+}

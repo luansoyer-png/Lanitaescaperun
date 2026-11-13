@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- Meta tags anti-cache para garantir que atualizações no servidor apareçam imediatamente sem limpar o cache -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>SUPER LANITA RUN — Jogo da Corredora</title>
+  <link id="main-stylesheet" rel="stylesheet" href="css/style.css?v=9.0.0">
+  <link rel="icon" href="assets/personagens/personagem01/skin/skin01.png" type="image/png">
+  <link rel="shortcut icon" href="SuperLanitaRun.ico" type="image/x-icon">
+  <script>
+    // Sistema anti-cache automático para servidor web: atualiza CSS e limpa caches antigos automaticamente
+    (function () {
+      try {
+        if ('caches' in window) {
+          caches.keys().then(function (names) {
+            for (var i = 0; i < names.length; i++) caches.delete(names[i]);
+          });
+        }
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            for (var j = 0; j < regs.length; j++) regs[j].unregister();
+          });
+        }
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          var cssLink = document.getElementById('main-stylesheet');
+          if (cssLink) {
+            cssLink.href = 'css/style.css?v=9.0.0&_t=' + Date.now();
+          }
+        }
+      } catch (e) { }
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- Contêiner principal centralizado -->
+  <main class="game-wrapper">
+    <div class="game-container" id="game-container">
+
+      <!-- Canvas de Renderização 2D -->
+      <canvas id="gameCanvas" width="900" height="400" aria-label="Área do jogo Super Lanita Run"></canvas>
+
+      <!-- Barra Superior / HUD durante a partida -->
+      <header class="hud-overlay" id="hud-overlay">
+        <div class="hud-item hud-score">
+          <img src="assets/interface/icone_pontos.png" alt="Pontos" class="hud-icon" id="score-icon">
+          <span>PONTOS:</span>
+          <strong id="hud-current-score">00000</strong>
+        </div>
+
+        <div class="hud-item hud-phase" title="Fase Atual (Chefe a cada 5.000 pts | Dia/Noite a cada 2.500 pts)">
+          <span id="hud-time-icon">☀️</span>
+          <span>FASE:</span>
+          <strong id="hud-phase-num">01 • Rio de Janeiro</strong>
+        </div>
+
+        <div class="hud-item hud-pans" title="Saldo de Moedas">
+          <img src="assets/interface/moeda.png" alt="Moeda" class="hud-coin-img">
+          <strong id="hud-pans-count">0</strong>
+        </div>
+
+        <div class="hud-item hud-letters" id="hud-letters" title="Colete L-A-N-I-T-A na fase para ganhar +1 Continue!">
+          <span class="letter-slot" data-letter="L">L</span>
+          <span class="letter-slot" data-letter="A">A</span>
+          <span class="letter-slot" data-letter="N">N</span>
+          <span class="letter-slot" data-letter="I">I</span>
+          <span class="letter-slot" data-letter="T">T</span>
+          <span class="letter-slot" data-letter="A">A</span>
+        </div>
+
+        <div class="hud-item hud-continues" title="Continues Acumulados">
+          <span>🎟️:</span>
+          <strong id="hud-continues-count">0</strong>
+        </div>
+
+        <div class="hud-item hud-lives" id="hud-p1-lives">
+          <span id="hud-p1-label">P1:</span>
+          <span id="hud-lives-display">❤️❤️❤️</span>
+        </div>
+
+        <div class="hud-item hud-p2-lives hidden" id="hud-p2-lives" title="Vidas Jogador 2"
+          style="display: none !important;">
+          <span>P2:</span>
+          <span id="hud-p2-lives-display">💙💙💙</span>
+        </div>
+
+        <div class="hud-item hud-powers" id="hud-powers" title="Poderes Ativos (7s por nível)">
+          <span id="power-double-jump" class="power-badge inactive" title="Duplo Pulo (Bota Veloz)">🥾2x</span>
+          <span id="power-red-pan" class="power-badge inactive" title="Escudo Defensivo contra Colisão">🛡️1x</span>
+          <span id="power-blue-pan" class="power-badge inactive"
+            title="Arremessar Martelo de Demolição [Tecla X/Z/Shift ou Botão 🔨]">🔨0</span>
+          <span id="power-immortal" class="power-badge hidden" title="Modo Imortalidade Secreto Ativo">🛡️IMORTAL</span>
+          <span id="power-autopilot" class="power-badge hidden" title="Modo Automático Secreto Ativo">🤖AUTO</span>
+        </div>
+
+        <div class="hud-item hud-high">
+          <span class="trophy-emoji">🏆</span>
+          <strong id="hud-high-score">00000</strong>
+        </div>
+
+        <div class="hud-controls-group">
+          <button id="btn-pause-toggle" class="btn-hud-icon" title="Pausar/Retomar Jogo (P)" aria-label="Pausar Jogo">
+            ⏸️
+          </button>
+          <button id="btn-sound-toggle" class="btn-hud-icon" title="Ligar/Desligar Som" aria-label="Alternar som">
+            🔊
+          </button>
+          <button id="btn-fullscreen-toggle" class="btn-hud-icon" title="Alternar Tela Cheia (F)"
+            aria-label="Alternar Tela Cheia">
+            ⛶
+          </button>
+        </div>
+      </header>
+
+      <!-- Barra de Vida do Chefe (Exibida no Final de Cada Fase) -->
+      <div id="boss-hud" class="boss-hud hidden" aria-live="polite">
+        <div class="boss-hud-header">
+          <span class="boss-hud-title" id="boss-hud-title">👾 CHEFE DE RIO DE JANEIRO</span>
+          <span class="boss-hud-hp-text" id="boss-hud-hp-text">5 / 5 VIDA</span>
+        </div>
+        <div class="boss-hp-bar-track">
+          <div id="boss-hp-bar-fill" class="boss-hp-bar-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Banner de Aviso Rápido durante o Jogo -->
+      <div id="phase-banner" class="phase-banner hidden" aria-live="polite">
+        <span class="phase-banner-sub" id="phase-banner-sub">NOVA ETAPA ALCANÇADA!</span>
+        <strong id="phase-banner-title">FASE 02 • TOKYO</strong>
+      </div>
+
+      <!-- Balão de Fala Estilo Mangá (Fundo Branco) da Cena Estática de Início de Jogo (iniciogame.png) -->
+      <div id="intro-dialogue-box" class="intro-dialogue-box manga-speech-bubble hidden" aria-live="polite"
+        title="Clique ou pressione ESPAÇO para correr">
+        <div class="manga-bubble-tail" aria-hidden="true"></div>
+        <p id="intro-dialogue-text" class="intro-dialogue-text">
+          "Finalmente larguei o osso! Dia puxado pra caramba, mas a meta tá batida. Agora é perna pra que te quero, sair
+          voando no trânsito porque tem um videogame novinho na caixa me esperando em casa e hoje eu só durmo depois de
+          zerar a primeira fase!"
+        </p>
+      </div>
+
+      <!-- Controles Direcionais Touch (Movimento Livre + Botão de Arremessar Martelo Demolidor) -->
+      <div id="mobile-move-controls" class="mobile-move-controls hidden">
+        <button type="button" id="btn-move-left" class="btn-move-touch" title="Andar para Trás (A / ◄)"
+          aria-label="Andar para trás">◀</button>
+        <button type="button" id="btn-move-right" class="btn-move-touch" title="Andar para Frente (D / ►)"
+          aria-label="Andar para frente">▶</button>
+        <button type="button" id="btn-throw-blue" class="btn-move-touch btn-throw-blue hidden"
+          title="Arremessar Martelo Demolidor (X / Z / Shift)" aria-label="Arremessar Martelo Demolidor">🔨</button>
+      </div>
+
+      <!-- Tela Entre Fases: Parabéns!!! + Botão Próxima Fase -->
+      <section class="game-screen screen-phase-clear hidden" id="screen-phase-clear" aria-hidden="true">
+        <div class="screen-content phase-clear-layout">
+          <div class="game-badge">FASE CONCLUÍDA!</div>
+          <h2 class="phase-clear-title">Parabéns!!!</h2>
+          <p class="game-over-subtitle" id="phase-clear-subtitle">Você concluiu a fase com sucesso!
+          </p>
+          <div class="action-zone">
+            <button id="btn-next-phase" class="btn-primary btn-pulse" aria-label="Próxima Fase">
+              <span class="btn-text">Próxima Fase ⏭️</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tela de Pause -->
+      <section class="game-screen screen-pause hidden" id="screen-pause" aria-hidden="true">
+        <div class="screen-content pause-layout">
+          <div class="game-badge">JOGO PAUSADO</div>
+          <h2 class="pause-title">PAUSA</h2>
+          <p class="game-over-subtitle">Descanse um instante ou retome a corrida!</p>
+          <div class="action-zone">
+            <button id="btn-resume" class="btn-primary btn-pulse" aria-label="Continuar Jogo">
+              <span class="btn-text">▶ CONTINUAR</span>
+            </button>
+            <button id="btn-pause-menu" class="btn-secondary" aria-label="Voltar ao Menu Inicial">
+              <span class="btn-text">MENU INICIAL</span>
+            </button>
+          </div>
+          <div class="instructions-card compact-instructions">
+            <div class="instruction-item">
+              <kbd class="key-badge">P</kbd> ou <kbd class="key-badge">ESC</kbd>
+              <span>para continuar a partida</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tela 1: Menu Inicial Estilo Aventura Pixel Art (Terraria / Stardew Valley / Minecraft) -->
+      <section class="game-screen screen-start mmx-screen-start adventure-screen-start" id="screen-start">
+        <div class="adventure-pixel-backdrop" aria-hidden="true"></div>
+        <div class="screen-content start-layout mmx-start-layout adventure-start-layout">
+
+          <!-- Barra Superior Estilo Aventura -->
+          <div class="mmx-top-bar adventure-top-bar">
+            <div class="mmx-status-indicator">
+              <span class="mmx-led-blink adventure-gem"></span>
+              <span class="mmx-sys-text">AVENTURA PRONTA • 10 FASES MUNDIAIS</span>
+            </div>
+            <div class="mmx-save-badge adventure-save-badge" id="user-account-pill" title="Save Ativo">
+              <span class="mmx-chip-icon">💾</span>
+              <span>SAVE ATIVO: <strong id="save-current-name">Save 1</strong></span>
+              <button type="button" id="btn-open-saves-top" class="mmx-mini-btn adventure-mini-btn"
+                title="Gerenciar Saves">SAVES</button>
+            </div>
+          </div>
+
+          <!-- Centro de Comando: Título Estilizado + Área de Jogo com Retrato à Direita -->
+          <div class="mmx-mission-zone adventure-mission-zone">
+
+            <!-- Logo e Título com Destaque Máximo no Topo -->
+            <div class="mmx-title-block adventure-title-block">
+              <div class="mmx-sub-title adventure-sub-title">★ AVENTURA INDIE PIXEL ART ★</div>
+              <h1 class="game-title mmx-game-title adventure-game-title">SUPER LANITA RUN</h1>
+            </div>
+
+            <div class="mmx-mission-body adventure-mission-body">
+
+              <!-- Lado Esquerdo / Central: Botões de Comando e Dados da Missão -->
+              <div class="adventure-left-col">
+                <!-- Menu de 6 Botões de Aventura em Português -->
+                <div class="start-main-menu-grid mmx-command-grid adventure-command-grid" id="start-main-menu-grid">
+                  <button type="button" id="btn-menu-play"
+                    class="btn-main-menu mmx-btn adventure-btn btn-play-adventure btn-pulse"
+                    title="Iniciar Partida (1 Jogador)">
+                    <span class="adv-btn-bracket">▶</span>
+                    <span class="menu-num adv-num">1</span>
+                    <span class="menu-txt adv-txt">INICIAR JOGO</span>
+                  </button>
+
+                  <button type="button" id="btn-menu-phases"
+                    class="btn-main-menu mmx-btn adventure-btn btn-stages-adventure"
+                    title="Selecionar Fase Desbloqueada">
+                    <span class="adv-btn-bracket">🗺️</span>
+                    <span class="menu-num adv-num">2</span>
+                    <span class="menu-txt adv-txt">SELECIONAR FASE</span>
+                  </button>
+
+                  <button type="button" id="btn-menu-multiplayer"
+                    class="btn-main-menu mmx-btn adventure-btn btn-mp-adventure"
+                    title="Modo 2 Jogadores Cooperativo Local">
+                    <span class="adv-btn-bracket">👥</span>
+                    <span class="menu-num adv-num">3</span>
+                    <span class="menu-txt adv-txt">MODO 2 JOGADORES</span>
+                  </button>
+
+                  <button type="button" id="btn-menu-controls"
+                    class="btn-main-menu mmx-btn adventure-btn btn-ctrl-adventure" title="Configurar Teclas do P1 e P2">
+                    <span class="adv-btn-bracket">⚙️</span>
+                    <span class="menu-num adv-num">4</span>
+                    <span class="menu-txt adv-txt">CONFIGURAR TECLAS</span>
+                  </button>
+
+                  <button type="button" id="btn-menu-saves"
+                    class="btn-main-menu mmx-btn adventure-btn btn-save-adventure" title="Gerenciar Arquivos de Salve">
+                    <span class="adv-btn-bracket">💾</span>
+                    <span class="menu-num adv-num">5</span>
+                    <span class="menu-txt adv-txt">GERENCIAR SAVES</span>
+                  </button>
+
+                  <button type="button" id="btn-start-fullscreen"
+                    class="btn-main-menu mmx-btn adventure-btn btn-screen-adventure" title="Alternar Modo Tela Cheia">
+                    <span class="adv-btn-bracket">⛶</span>
+                    <span class="menu-num adv-num">6</span>
+                    <span class="menu-txt adv-txt">TELA CHEIA</span>
+                  </button>
+                </div>
+
+                <!-- Painel de Dados: Recorde, Moedas e Ranking -->
+                <div class="mmx-data-panel adventure-data-panel">
+                  <div class="mmx-data-chip adventure-data-chip">
+                    <span class="mmx-chip-label">RECORDE</span>
+                    <span class="mmx-chip-val" id="start-high-score">00000</span>
+                  </div>
+                  <div class="mmx-data-chip adventure-data-chip">
+                    <span class="mmx-chip-label">MOEDAS</span>
+                    <div class="mmx-coin-val-row">
+                      <img src="assets/interface/moeda.png" alt="Moeda" class="wallet-icon-img">
+                      <span class="mmx-chip-val" id="start-wallet-pans">0</span>
+                    </div>
+                  </div>
+                  <div class="mmx-mini-scoreboard adventure-mini-scoreboard" id="start-score-mini-board"
+                    title="Ranking Geral">
+                    <div class="mmx-mini-score-header">
+                      <span>🏆 RANKING BD</span>
+                      <small id="score-mini-sync-badge">5m</small>
+                    </div>
+                    <div class="score-mini-list" id="score-mini-list"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Lado Direito: Quadro Retrato com Animação Contínua do Corredor Selecionado (~5x Maior) -->
+              <div class="mmx-hunter-chamber adventure-portrait-box" id="hero-runner-box"
+                title="Personagem Selecionado">
+                <div class="portrait-box-header">
+                  <span class="portrait-box-tag">CORREDOR</span>
+                  <span class="portrait-box-status">PRONTO</span>
+                </div>
+                <div class="portrait-box-stage">
+                  <img id="start-runner-img" src="assets/personagens/personagem01/frames/frame_1.png"
+                    alt="Personagem ativo" class="hero-runner-sprite adventure-runner-sprite">
+                  <div class="portrait-box-floor"></div>
+                </div>
+                <div class="portrait-box-footer">
+                  <span id="start-runner-name" class="adventure-runner-label">LANITA</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Abas de Personagens / Habilidades / Ranking Estilo RPG Indie -->
+          <div class="character-shop-panel mmx-shop-panel adventure-shop-panel">
+            <div class="shop-tabs-header mmx-tabs-header">
+              <div class="menu-tabs mmx-menu-tabs adventure-menu-tabs" id="menu-tabs" role="tablist">
+                <button type="button" class="menu-tab-btn mmx-tab-btn active" data-tab="tab-chars" id="tab-btn-chars">👥
+                  PERSONAGENS (6)</button>
+                <button type="button" class="menu-tab-btn mmx-tab-btn" data-tab="tab-skills" id="tab-btn-skills">⚡
+                  HABILIDADES</button>
+                <button type="button" class="menu-tab-btn mmx-tab-btn" data-tab="tab-score" id="tab-btn-score">🏆
+                  RANKING
+                  GLOBAL</button>
+              </div>
+              <span id="shop-feedback" class="shop-feedback mmx-feedback" aria-live="polite"></span>
+            </div>
+
+            <!-- ABA 1: Personagens -->
+            <div class="menu-tab-content active" id="tab-chars">
+              <div class="character-grid" id="character-grid"></div>
+            </div>
+
+            <!-- ABA 2: Upgrades / Habilidades -->
+            <div class="menu-tab-content hidden" id="tab-skills">
+              <div class="skills-grid" id="skills-grid"></div>
+            </div>
+
+            <!-- ABA 3: Ranking -->
+            <div class="menu-tab-content hidden" id="tab-score">
+              <div class="scoreboard-header-bar mmx-score-bar">
+                <span id="score-sync-status" class="score-sync-status">🔄 Sincronizado com o Banco de Dados</span>
+                <div class="scoreboard-header-right">
+                  <span id="score-sync-countdown" class="score-sync-countdown">05:00</span>
+                  <button type="button" id="btn-sync-score-now"
+                    class="btn-sync-score-now mmx-mini-btn adventure-mini-btn" title="Atualizar Agora">🔄
+                    ATUALIZAR</button>
+                </div>
+              </div>
+              <div class="scoreboard-list" id="scoreboard-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Tela 2: Game Over (Sem desfoque, imagem nítida + opção de usar Continue) -->
+      <section class="game-screen screen-game-over hidden" id="screen-game-over" aria-hidden="true">
+        <div class="screen-content game-over-layout">
+          <h2 class="game-over-title">FIM DE JOGO</h2>
+          <p class="game-over-subtitle" id="game-over-quote">Você tropeçou no caminho!</p>
+
+          <!-- Imagem da personagem completamente nítida, sem blur -->
+          <div class="game-over-char-showcase">
+            <img id="game-over-char-img" src="assets/personagens/personagem01/personagem.png" alt="Personagem"
+              class="game-over-char-sprite">
+          </div>
+
+          <div class="results-box">
+            <div class="result-row">
+              <span class="result-label">Pontuação Alcançada:</span>
+              <strong class="result-value" id="game-over-score">00000</strong>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Fase Alcançada:</span>
+              <strong class="result-value" id="game-over-phase">FASE 01 • RIO DE JANEIRO</strong>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Moedas na Partida / Saldo:</span>
+              <strong class="result-value highlight-pan">
+                <img src="assets/interface/moeda.png" alt="Moeda" class="result-coin-img">
+                <span id="game-over-pans">0</span> <small>(Total: <span id="game-over-wallet">0</span>)</small>
+              </strong>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Continues Disponíveis:</span>
+              <strong class="result-value highlight" id="game-over-continues">0</strong>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Maior Recorde:</span>
+              <strong class="result-value highlight" id="game-over-high">00000</strong>
+            </div>
+            <div id="new-record-badge" class="new-record-badge hidden">
+              🎉 NOVO RECORDE ALCANÇADO! 🎉
+            </div>
+          </div>
+
+          <div class="action-zone game-over-buttons">
+            <button id="btn-continue" class="btn-continue hidden" aria-label="Usar Continue">
+              <span class="btn-text" id="btn-continue-text">🎟️ USAR CONTINUE (1)</span>
+            </button>
+            <button id="btn-restart" class="btn-primary btn-pulse" aria-label="Jogar Novamente">
+              <span class="btn-text">JOGAR NOVAMENTE</span>
+            </button>
+            <button id="btn-menu" class="btn-secondary" aria-label="Voltar ao Menu e Loja">
+              <span class="btn-text">PERSONAGENS / MENU</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modal 1: Seleção de Fases (1 a 10) com Bloqueio Progressivo e Validação de Personagem -->
+      <div id="modal-phase-select" class="game-modal hidden" aria-hidden="true" role="dialog"
+        aria-labelledby="modal-phase-title">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-phase-card">
+          <div class="modal-header">
+            <h2 id="modal-phase-title" class="modal-title">🗺️ SELEÇÃO DE FASES (1 A 10)</h2>
+            <button type="button" class="btn-modal-close" id="btn-close-phase-select" aria-label="Fechar">✕</button>
+          </div>
+          <p class="modal-subtitle">Fases desbloqueadas progressivamente. O personagem selecionado precisa já ter
+            participado da fase para entrar diretamente.</p>
+          <div class="phases-grid" id="phases-grid">
+            <!-- 10 Cards gerados dinamicamente via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal 2: Seleção de Personagem antes de Iniciar a Fase -->
+      <div id="modal-char-select" class="game-modal hidden" aria-hidden="true" role="dialog"
+        aria-labelledby="modal-char-title">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-char-card">
+          <div class="modal-header">
+            <h2 id="modal-char-title" class="modal-title">👥 SELEÇÃO DE PERSONAGEM</h2>
+            <button type="button" class="btn-modal-close" id="btn-close-char-select" aria-label="Fechar">✕</button>
+          </div>
+          <p class="modal-subtitle" id="modal-char-subtitle">Escolha seu corredor para a corrida:</p>
+          <div class="char-select-grid" id="char-select-grid">
+            <!-- Cards dos personagens gerados pelo JS -->
+          </div>
+          <div class="modal-actions-row">
+            <button type="button" id="btn-confirm-char-start" class="btn-primary btn-pulse">
+              <span>▶ INICIAR CORRIDA</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal 3: Preparação Multiplayer 2 Jogadores -->
+      <div id="modal-multiplayer-prep" class="game-modal hidden" aria-hidden="true" role="dialog"
+        aria-labelledby="modal-mp-title">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-mp-card">
+          <div class="modal-header">
+            <h2 id="modal-mp-title" class="modal-title">👥 MULTIPLAYER — 2 JOGADORES LOCAIS</h2>
+            <button type="button" class="btn-modal-close" id="btn-close-mp-prep" aria-label="Fechar">✕</button>
+          </div>
+          <p class="modal-subtitle">Dois jogadores simultâneos no mesmo computador! Escolham seus personagens:</p>
+          <div class="mp-players-row">
+            <div class="mp-player-box" id="mp-p1-box">
+              <span class="mp-player-badge p1-badge">JOGADOR 1</span>
+              <div class="mp-char-preview">
+                <img id="mp-p1-img" src="assets/personagens/personagem01/personagem.png" alt="P1">
+                <strong id="mp-p1-name">Lanita</strong>
+              </div>
+              <div class="mp-char-select-list" id="mp-p1-char-list"></div>
+              <div class="mp-controls-summary">
+                <small>◄ / ► : Andar | ESPAÇO : Pular | X : Martelo</small>
+              </div>
+            </div>
+            <div class="mp-player-box" id="mp-p2-box">
+              <span class="mp-player-badge p2-badge">JOGADOR 2</span>
+              <div class="mp-char-preview">
+                <img id="mp-p2-img" src="assets/personagens/personagem02/personagem.png" alt="P2">
+                <strong id="mp-p2-name">Elisa</strong>
+              </div>
+              <div class="mp-char-select-list" id="mp-p2-char-list"></div>
+              <div class="mp-controls-summary">
+                <small>A / D : Andar | W : Pular | F : Martelo</small>
+              </div>
+            </div>
+          </div>
+          <div class="modal-actions-row">
+            <button type="button" id="btn-start-multiplayer-game" class="btn-primary btn-pulse">
+              <span>▶ INICIAR PARTIDA 2P</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal 4: Configuração de Controles (P1 e P2) -->
+      <div id="modal-controls-config" class="game-modal hidden" aria-hidden="true" role="dialog"
+        aria-labelledby="modal-controls-title">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-controls-card">
+          <div class="modal-header">
+            <h2 id="modal-controls-title" class="modal-title">⚙️ CONFIGURAR CONTROLES</h2>
+            <button type="button" class="btn-modal-close" id="btn-close-controls-config" aria-label="Fechar">✕</button>
+          </div>
+          <p class="modal-subtitle">Clique no botão da ação e pressione a tecla desejada no teclado:</p>
+          <div class="controls-columns-row">
+            <div class="controls-col">
+              <h3 class="controls-col-title p1-title">JOGADOR 1</h3>
+              <div class="control-row">
+                <span>Andar para Esquerda:</span>
+                <button type="button" class="btn-key-bind" data-player="p1" data-action="left" id="bind-p1-left">◄
+                  (ArrowLeft)</button>
+              </div>
+              <div class="control-row">
+                <span>Andar para Direita:</span>
+                <button type="button" class="btn-key-bind" data-player="p1" data-action="right" id="bind-p1-right">►
+                  (ArrowRight)</button>
+              </div>
+              <div class="control-row">
+                <span>Pular:</span>
+                <button type="button" class="btn-key-bind" data-player="p1" data-action="jump"
+                  id="bind-p1-jump">Espaço</button>
+              </div>
+              <div class="control-row">
+                <span>Arremessar Martelo:</span>
+                <button type="button" class="btn-key-bind" data-player="p1" data-action="throw"
+                  id="bind-p1-throw">X</button>
+              </div>
+            </div>
+            <div class="controls-col">
+              <h3 class="controls-col-title p2-title">JOGADOR 2</h3>
+              <div class="control-row">
+                <span>Andar para Esquerda:</span>
+                <button type="button" class="btn-key-bind" data-player="p2" data-action="left"
+                  id="bind-p2-left">A</button>
+              </div>
+              <div class="control-row">
+                <span>Andar para Direita:</span>
+                <button type="button" class="btn-key-bind" data-player="p2" data-action="right"
+                  id="bind-p2-right">D</button>
+              </div>
+              <div class="control-row">
+                <span>Pular:</span>
+                <button type="button" class="btn-key-bind" data-player="p2" data-action="jump"
+                  id="bind-p2-jump">W</button>
+              </div>
+              <div class="control-row">
+                <span>Arremessar Martelo:</span>
+                <button type="button" class="btn-key-bind" data-player="p2" data-action="throw"
+                  id="bind-p2-throw">F</button>
+              </div>
+            </div>
+          </div>
+          <div class="controls-feedback" id="controls-feedback"></div>
+          <div class="modal-actions-row">
+            <button type="button" id="btn-restore-controls" class="btn-secondary">Restaurar Padrão</button>
+            <button type="button" id="btn-save-controls" class="btn-primary">Salvar &amp; Fechar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal 5: Gerenciador de Saves (Criar Save e Carregar Save) -->
+      <div id="modal-save-manager" class="game-modal hidden" aria-hidden="true" role="dialog"
+        aria-labelledby="modal-saves-title">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-saves-card">
+          <div class="modal-header">
+            <h2 id="modal-saves-title" class="modal-title">💾 GERENCIADOR DE SAVES</h2>
+            <button type="button" class="btn-modal-close" id="btn-close-save-manager" aria-label="Fechar">✕</button>
+          </div>
+          <div class="create-save-box">
+            <span class="create-save-label">CRIAR NOVO SAVE:</span>
+            <div class="create-save-input-row">
+              <input type="text" id="input-new-save-name" placeholder="Nome do Save (ex: LanitaPro)" maxlength="20">
+              <button type="button" id="btn-create-save-confirm" class="btn-primary">CRIAR SAVE</button>
+            </div>
+          </div>
+          <div class="saves-list-box">
+            <span class="saves-list-label">SAVES SALVOS (CARREGAR / EXCLUIR):</span>
+            <div class="saves-list" id="saves-list">
+              <!-- Cards dos saves gerados dinamicamente via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botão de Salto Rápido Touch para Dispositivos Móveis -->
+      <div class="mobile-jump-hint" id="mobile-jump-hint">
+        Toque na tela para pular (Curto / Médio / Longo)
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Carregamento do Motor do Jogo com suporte direto e compatibilidade web/offline -->
+  <script src="js/game.js"></script>
+</body>
+
+</html>
